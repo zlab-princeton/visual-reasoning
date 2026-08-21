@@ -1,0 +1,550 @@
+#!/usr/bin/env python3
+"""
+SD3.5 Img2Img batched inference (torchrun multi-GPU) driven by Stage-1 planner JSONL.
+
+Stage-1 expected fields (new):
+- uid: str
+- gen_hint: str                        # main prompt (may be empty if stage1 failed)
+- gen_hint_json: dict (optional)       # {"hint", "constraints", "avoid", "why"} or legacy
+- source_images: List[str]             # required (init image path)
+- meta: dict (optional)
+- error: str (optional)
+
+This script:
+- By default: generates only when gen_hint is non-empty.
+- If --always_generate: always generates; if gen_hint empty, builds a fallback prompt.
+- Uses source_images[src_image_index] as init image.
+- Each rank writes: out_dir/outputs.rank{rank}.jsonl
+- Rank0 merges to: out_dir/outputs.all.jsonl (optional deletes shards)
+- Saves generated images under: out_dir/images/
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import torch
+from PIL import Image
+from tqdm.auto import tqdm
+from diffusers import StableDiffusion3Img2ImgPipeline
+# from sd_embed.embedding_funcs import get_weighted_text_embeddings_sd3
+
+# -------------------------
+# Dist utils (torchrun)
+# -------------------------
+def get_dist_info() -> Tuple[int, int, int]:
+    rank = int(os.environ.get("RANK", "0"))
+    world = int(os.environ.get("WORLD_SIZE", "1"))
+    local_rank = int(os.environ.get("LOCAL_RANK", "0"))
+    return rank, world, local_rank
+
+
+def shard_stride(items: List[Any], world: int, rank: int) -> List[Any]:
+    return [items[i] for i in range(rank, len(items), world)]
+
+
+def iter_batches(items: List[Any], bs: int):
+    for i in range(0, len(items), bs):
+        yield items[i : i + bs]
+
+
+# -------------------------
+# Path/model resolver
+# -------------------------
+def looks_like_diffusers_dir(p: str) -> bool:
+    if not os.path.isdir(p):
+        return False
+    if os.path.isfile(os.path.join(p, "model_index.json")):
+        return True
+    if os.path.isfile(os.path.join(p, "config.json")):
+        return True
+    return False
+
+
+def resolve_model_path(model_arg: str, ckpt_root: Optional[str]) -> str:
+    if os.path.isdir(model_arg):
+        if not looks_like_diffusers_dir(model_arg):
+            raise FileNotFoundError(f"--model={model_arg} exists but doesn't look like a diffusers model dir.")
+        return os.path.abspath(model_arg)
+
+    if ckpt_root:
+        ckpt_root = os.path.abspath(ckpt_root)
+        cand = os.path.join(ckpt_root, model_arg)
+        if os.path.isdir(cand) and looks_like_diffusers_dir(cand):
+            return os.path.abspath(cand)
+
+        for sub in sorted(os.listdir(ckpt_root)):
+            subdir = os.path.join(ckpt_root, sub)
+            if not os.path.isdir(subdir):
+                continue
+            cand2 = os.path.join(subdir, model_arg)
+            if os.path.isdir(cand2) and looks_like_diffusers_dir(cand2):
+                return os.path.abspath(cand2)
+
+    return model_arg  # HF id
+
+
+# -------------------------
+# JSONL parsing
+# -------------------------
+def safe_id(s: str) -> str:
+    s = str(s)
+    s = re.sub(r"[^a-zA-Z0-9._-]+", "_", s)
+    return s[:200]
+
+
+def stable_int_seed(key: str, mod: int = 2**31 - 1) -> int:
+    h = hashlib.sha256(key.encode("utf-8")).hexdigest()
+    return int(h[:8], 16) % mod
+
+
+def pick_source_image(obj: Dict[str, Any], src_images_key: str, index: int) -> Optional[str]:
+    v = obj.get(src_images_key, None)
+    if isinstance(v, list) and len(v) > index and isinstance(v[index], str):
+        return v[index]
+    if isinstance(v, str):
+        return v
+    return None
+
+
+def _as_list_str(x) -> List[str]:
+    if x is None:
+        return []
+    if isinstance(x, list):
+        return [str(v) for v in x if v is not None]
+    return [str(x)]
+
+
+def build_fallback_prompt(obj: Dict[str, Any]) -> str:
+    """
+    Used when gen_hint is empty but you still want an image (with --always_generate).
+    Keep it short; SD3.5 likes concise prompts.
+    """
+    q = (obj.get("question", "") or "").strip()
+    gj = obj.get("gen_hint_json", None)
+
+    constraints = []
+    avoid = []
+    why = ""
+    if isinstance(gj, dict):
+        constraints = _as_list_str(gj.get("constraints", []))
+        avoid = _as_list_str(gj.get("avoid", []))
+        why = str(gj.get("why", "") or "")
+
+        # legacy: some outputs might still have {"need_image":..., "hint":...}
+        if not constraints and "constraints" not in gj and "avoid" not in gj and "why" not in gj:
+            # nothing to use
+            pass
+
+    parts = []
+    if q:
+        parts.append(f"Create a minimal helper image to support answering: {q}")
+    if why:
+        parts.append(f"Goal: {why}")
+    if constraints:
+        parts.append("Constraints: " + "; ".join(constraints[:6]))
+    if avoid:
+        parts.append("Avoid: " + "; ".join(avoid[:6]))
+
+    prompt = " ".join(parts).strip()
+    # final safety cap
+    return prompt[:800] if prompt else "Create a minimal, clear helper diagram relevant to the question."
+
+
+def load_and_flatten_planner_jsonl(
+    input_jsonl: str,
+    id_key: str,
+    hint_key: str,
+    src_images_key: str,
+    src_image_index: int,
+    seed_base: int,
+    num_samples: int,
+    default_negative_prompt: str,
+    always_generate: bool,
+    skip_if_empty: bool,
+) -> List[Dict[str, Any]]:
+    """
+    Flatten into per-sample rows:
+      {
+        uid, prompt, negative_prompt, source_image, seed, sample_idx, meta,
+        _skip_reason (optional)
+      }
+
+    Semantics:
+    - If always_generate: prompt empty -> fallback prompt (still generate)
+    - Else:
+        - if skip_if_empty and prompt empty -> skip record (still write a record)
+        - if not skip_if_empty and prompt empty -> generate anyway (but prompt is empty -> will likely error)
+    """
+    flat: List[Dict[str, Any]] = []
+    with open(input_jsonl, "r", encoding="utf-8") as f:
+        for line_idx, line in enumerate(f):
+            line = line.strip()
+            if not line:
+                continue
+            obj = json.loads(line)
+
+            uid = safe_id(obj.get(id_key, f"{line_idx:08d}"))
+
+            prompt = (obj.get(hint_key, "") or "").strip()
+            src_img = pick_source_image(obj, src_images_key, src_image_index)
+
+            meta = {
+                "planner_line_idx": line_idx,
+                "planner_error": obj.get("error", None),
+                "planner_meta": obj.get("meta", {}),
+                "gen_hint_json": obj.get("gen_hint_json", None),
+                "benchmark": obj.get("benchmark", None),
+                "split": obj.get("split", None),
+            }
+
+            if always_generate and (not prompt):
+                prompt = build_fallback_prompt(obj)
+
+            if (not prompt) and skip_if_empty:
+                # keep one record so outputs cover all uids
+                flat.append({
+                    "uid": uid,
+                    "prompt": "",
+                    "negative_prompt": obj.get("negative_prompt", default_negative_prompt),
+                    "source_image": src_img,
+                    "seed": seed_base + stable_int_seed(f"{uid}::skip"),
+                    "sample_idx": 0,
+                    "meta": meta,
+                    "_skip_reason": "empty gen_hint",
+                })
+                continue
+
+            base_seed = seed_base + stable_int_seed(f"{uid}::base")
+            for sidx in range(num_samples):
+                seed = base_seed + stable_int_seed(f"{uid}::s{sidx}")
+                flat.append({
+                    "uid": uid,
+                    "prompt": str(prompt),
+                    "negative_prompt": obj.get("negative_prompt", default_negative_prompt),
+                    "source_image": src_img,
+                    "seed": int(seed),
+                    "sample_idx": int(sidx),
+                    "meta": meta,
+                })
+
+    return flat
+
+
+# -------------------------
+# Image utils
+# -------------------------
+def load_image(path: str, size: Optional[int]) -> Image.Image:
+    img = Image.open(path).convert("RGB")
+    if size is not None:
+        img = img.resize((size, size), Image.LANCZOS)
+    return img
+
+
+# -------------------------
+# Output record
+# -------------------------
+@dataclass
+class SDRecord:
+    uid: str
+    # keep field name for compatibility with downstream stage3 scripts if you already have them
+    need_image: bool            # now means: "did_generate" (True) vs skipped (False)
+    prompt: str
+    negative_prompt: str
+    seed: int
+    source_image: Optional[str]
+    output_image: Optional[str]
+    error: Optional[str]
+    meta: Dict[str, Any]
+
+
+def merge_rank_outputs(out_dir: Path, world: int, final_name: str, delete_shards: bool) -> str:
+    merged = out_dir / final_name
+    tmp = out_dir / (final_name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fout:
+        for r in range(world):
+            part = out_dir / f"outputs.rank{r}.jsonl"
+            if not part.exists():
+                continue
+            with open(part, "r", encoding="utf-8") as fin:
+                for line in fin:
+                    fout.write(line)
+    os.replace(tmp, merged)
+
+    if delete_shards:
+        for r in range(world):
+            part = out_dir / f"outputs.rank{r}.jsonl"
+            if part.exists():
+                try:
+                    part.unlink()
+                except OSError:
+                    pass
+
+    return str(merged)
+
+
+# -------------------------
+# Main
+# -------------------------
+def main():
+    ap = argparse.ArgumentParser()
+
+    ap.add_argument("--model", required=True, help="HF id OR local path OR folder name under --ckpt_root")
+    ap.add_argument("--ckpt_root", default="", help="Optional root containing many model folders")
+
+    ap.add_argument("--input_jsonl", required=True, help="Stage1 outputs.all.jsonl")
+    ap.add_argument("--out_dir", required=True)
+
+    # keys matching stage1 (new)
+    ap.add_argument("--id_key", default="uid")
+    ap.add_argument("--hint_key", default="gen_hint")
+    ap.add_argument("--src_images_key", default="source_images")
+    ap.add_argument("--src_image_index", type=int, default=0, help="Use source_images[i] as init image")
+
+    ap.add_argument("--skip_if_empty", action="store_true",
+                    help="If set, do NOT generate when gen_hint is empty (still writes a record).")
+    ap.add_argument("--always_generate", action="store_true",
+                    help="If set, ALWAYS generate. If gen_hint is empty, build a fallback prompt from question/meta.")
+
+    ap.add_argument("--size", type=int, default=768, help="Square resize; 0 keeps original")
+    ap.add_argument("--batch_size", type=int, default=4)
+
+    ap.add_argument("--steps", type=int, default=28)
+    ap.add_argument("--strength", type=float, default=0.6)
+    ap.add_argument("--guidance", type=float, default=5.0)
+    ap.add_argument("--negative_prompt", type=str, default="")
+
+    ap.add_argument("--seed_base", type=int, default=1234)
+    ap.add_argument("--num_samples", type=int, default=1)
+
+    ap.add_argument("--dtype", type=str, default="bf16", choices=["bf16", "fp16"])
+    ap.add_argument("--compile", action="store_true")
+    ap.add_argument("--resume", action="store_true")
+
+    ap.add_argument("--final_name", default="outputs.all.jsonl")
+    ap.add_argument("--delete_shards", action="store_true")
+
+    args = ap.parse_args()
+
+    rank, world, local_rank = get_dist_info()
+    torch.cuda.set_device(local_rank)
+    device = torch.device("cuda", local_rank)
+
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.set_float32_matmul_precision("high")
+
+    dtype = torch.bfloat16 if args.dtype == "bf16" else torch.float16
+    size = None if args.size == 0 else args.size
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    img_dir = out_dir / "images"
+    img_dir.mkdir(parents=True, exist_ok=True)
+
+    model_path = resolve_model_path(args.model, args.ckpt_root if args.ckpt_root else None)
+    if rank == 0:
+        print(f"[model] {args.model} -> {model_path}")
+
+    # load & flatten stage1 planner outputs
+    items = load_and_flatten_planner_jsonl(
+        input_jsonl=args.input_jsonl,
+        id_key=args.id_key,
+        hint_key=args.hint_key,
+        src_images_key=args.src_images_key,
+        src_image_index=args.src_image_index,
+        seed_base=args.seed_base,
+        num_samples=args.num_samples,
+        default_negative_prompt=args.negative_prompt,
+        always_generate=args.always_generate,
+        skip_if_empty=args.skip_if_empty and (not args.always_generate),
+    )
+    my_items = shard_stride(items, world, rank)
+
+    pipe = StableDiffusion3Img2ImgPipeline.from_pretrained(model_path, torch_dtype=dtype).to(device)
+    pipe.set_progress_bar_config(disable=True)
+
+    if args.compile and hasattr(pipe, "transformer"):
+        pipe.transformer = torch.compile(pipe.transformer, mode="max-autotune", fullgraph=False)
+
+    rank_jsonl = out_dir / f"outputs.rank{rank}.jsonl"
+    f_out = open(rank_jsonl, "w", encoding="utf-8")
+
+    pbar = tqdm(
+        total=len(my_items),
+        desc=f"[rank{rank}] sd3.5 img2img",
+        disable=(local_rank != 0),
+        dynamic_ncols=True,
+    )
+
+    # warmup (optional)
+    if len(my_items) > 0:
+        w = my_items[0]
+        if w.get("source_image") and w.get("prompt"):
+            try:
+                w_img = load_image(w["source_image"], size)
+                w_gen = torch.Generator(device=str(device)).manual_seed(int(w["seed"]))
+                _ = pipe(
+                    prompt_3=w["prompt"],
+                    negative_prompt=w["negative_prompt"],
+                    image=w_img,
+                    strength=args.strength,
+                    guidance_scale=args.guidance,
+                    num_inference_steps=args.steps,
+                    max_length=512,
+                    generator=w_gen,
+                )
+            except Exception:
+                pass
+
+    for batch in iter_batches(my_items, args.batch_size):
+        run_batch(batch, args, pipe, size, img_dir, f_out, device)
+        pbar.update(len(batch))
+
+    f_out.close()
+    pbar.close()
+
+    if rank == 0:
+        time.sleep(1.0)
+        merged = merge_rank_outputs(out_dir, world, final_name=args.final_name, delete_shards=args.delete_shards)
+        print(f"[rank0] merged: {merged}")
+        print(f"[rank0] images dir: {img_dir.resolve()}")
+
+
+def run_batch(
+    batch: List[Dict[str, Any]],
+    args,
+    pipe,
+    size: Optional[int],
+    img_dir: Path,
+    f_out,
+    device: torch.device,
+):
+    prompts, negs, init_images, gens = [], [], [], []
+    save_paths: List[Path] = []
+    rec_items: List[Dict[str, Any]] = []
+
+    for it in batch:
+        uid = it["uid"]
+        prompt = (it.get("prompt", "") or "").strip()
+        seed = int(it["seed"])
+        sidx = int(it.get("sample_idx", 0))
+
+        # record even if skipped
+        if (not prompt) and (args.skip_if_empty and (not args.always_generate)):
+            rec = SDRecord(
+                uid=uid,
+                need_image=False,
+                prompt="",
+                negative_prompt=str(it.get("negative_prompt", "")),
+                seed=seed,
+                source_image=it.get("source_image", None),
+                output_image=None,
+                error=it.get("_skip_reason", "empty gen_hint"),
+                meta=dict(it.get("meta", {})),
+            )
+            f_out.write(json.dumps(asdict(rec), ensure_ascii=False) + "\n")
+            continue
+
+        if (not prompt) or (not it.get("source_image")):
+            rec = SDRecord(
+                uid=uid,
+                need_image=False,
+                prompt=str(it.get("prompt", "")),
+                negative_prompt=str(it.get("negative_prompt", "")),
+                seed=seed,
+                source_image=it.get("source_image", None),
+                output_image=None,
+                error="missing prompt or source_image",
+                meta=dict(it.get("meta", {})),
+            )
+            f_out.write(json.dumps(asdict(rec), ensure_ascii=False) + "\n")
+            continue
+
+        out_name = f"{uid}__s{sidx:02d}.png"
+        out_path = img_dir / out_name
+
+        if args.resume and out_path.exists():
+            rec = SDRecord(
+                uid=uid,
+                need_image=True,
+                prompt=str(it["prompt"]),
+                negative_prompt=str(it["negative_prompt"]),
+                seed=seed,
+                source_image=str(it["source_image"]),
+                output_image=str(out_path),
+                error=None,
+                meta={**dict(it.get("meta", {})), "resumed": True, "sample_idx": sidx},
+            )
+            f_out.write(json.dumps(asdict(rec), ensure_ascii=False) + "\n")
+            continue
+
+        prompts.append(str(it["prompt"]))
+        negs.append(str(it["negative_prompt"]))
+        init_images.append(load_image(str(it["source_image"]), size))
+        gens.append(torch.Generator(device=str(device)).manual_seed(seed))
+
+        save_paths.append(out_path)
+        rec_items.append(it)
+
+    if len(prompts) == 0:
+        return
+
+    empty = [""] * len(prompts)
+    
+    try:
+        result = pipe(
+            prompt=empty,
+            prompt_3=prompts,
+            negative_prompt=empty,
+            negative_prompt_3=negs,
+            image=init_images,
+            strength=args.strength,
+            guidance_scale=args.guidance,
+            num_inference_steps=args.steps,
+            generator=gens,
+            max_sequence_length=512,
+        )
+        images = result.images
+    except Exception as e:
+        for it, out_path in zip(rec_items, save_paths):
+            uid = it["uid"]
+            rec = SDRecord(
+                uid=uid,
+                need_image=True,
+                prompt=str(it["prompt"]),
+                negative_prompt=str(it["negative_prompt"]),
+                seed=int(it["seed"]),
+                source_image=str(it["source_image"]),
+                output_image=str(out_path),
+                error=f"pipe failed: {repr(e)}",
+                meta=dict(it.get("meta", {})),
+            )
+            f_out.write(json.dumps(asdict(rec), ensure_ascii=False) + "\n")
+        return
+
+    for img, it, out_path in zip(images, rec_items, save_paths):
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        img.save(out_path)
+
+        rec = SDRecord(
+            uid=it["uid"],
+            need_image=True,
+            prompt=str(it["prompt"]),
+            negative_prompt=str(it["negative_prompt"]),
+            seed=int(it["seed"]),
+            source_image=str(it["source_image"]),
+            output_image=str(out_path),
+            error=None,
+            meta=dict(it.get("meta", {})),
+        )
+        f_out.write(json.dumps(asdict(rec), ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()
