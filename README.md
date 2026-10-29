@@ -132,61 +132,13 @@ This is an example judge invocation, not a claim that all table entries use this
 
 Reported accuracies (%) from the manuscript are included as [structured source data](geu_eval/fig/data/benchmarks.json). They are not newly measured by the figure scripts. Across **13 modular VLM–generator pairs × 10 tasks**, the mean changes from **54.2% to 50.5%** (−3.7 percentage points); **106/130 comparisons** decline (82% rounded). Each generator is paired with its own VLM baseline; models with more generators contribute more pairs. BAGEL is shown below but excluded from this modular aggregate.
 
-<details>
-<summary>Full results: ChartQAPro, VisuLogic, VisualPuzzles, VSTAR, Rover-TG</summary>
+The main tables below are reproduced directly from the paper. Click either image to view it at full resolution.
 
-| Model / generator | ChartQAPro | VisuLogic | VisualPuzzles | VSTAR | Rover-TG |
-|---|---:|---:|---:|---:|---:|
-| **Gemini — baseline** | 66.4 | 36.4 | 46.2 | 88.0 | 41.9 |
-| Gemini + Nano-Banana | 58.1 (-8.3) | 34.1 (-2.3) | 34.9 (-11.3) | 71.7 (-16.3) | 22.1 (-19.8) |
-| **Qwen3-VL 4B — baseline** | 35.6 | 26.3 | 22.1 | 81.3 | 31.9 |
-| Qwen3-VL 4B + SD3.5 | 33.6 (-2.0) | 25.4 (-0.9) | 23.3 (+1.2) | 63.4 (-17.9) | 18.3 (-13.6) |
-| Qwen3-VL 4B + FLUX.1 | 35.5 (-0.1) | 26.0 (-0.3) | 22.7 (+0.6) | 77.5 (-3.8) | 18.3 (-13.6) |
-| Qwen3-VL 4B + Qwen-Image-Edit | 33.2 (-2.4) | 24.7 (-1.6) | 21.9 (-0.2) | 50.8 (-30.5) | 16.0 (-15.9) |
-| Qwen3-VL 4B + Nano-Banana | 35.2 (-0.4) | 24.9 (-1.4) | 23.4 (+1.3) | 59.7 (-21.6) | 21.5 (-10.4) |
-| **Qwen3-VL 8B — baseline** | 40.8 | 25.6 | 23.1 | 81.6 | 22.9 |
-| Qwen3-VL 8B + SD3.5 | 38.6 (-2.2) | 24.4 (-1.2) | 23.4 (+0.3) | 54.5 (-27.1) | 17.4 (-5.5) |
-| Qwen3-VL 8B + FLUX.1 | 38.7 (-2.1) | 25.1 (-0.5) | 22.4 (-0.7) | 69.6 (-12.0) | 18.9 (-4.0) |
-| Qwen3-VL 8B + Qwen-Image-Edit | 38.3 (-2.5) | 25.4 (-0.2) | 23.4 (+0.3) | 50.8 (-30.8) | 22.1 (-0.8) |
-| Qwen3-VL 8B + Nano-Banana | 40.4 (-0.4) | 26.4 (+0.8) | 25.0 (+1.9) | 58.3 (-23.3) | 24.1 (+1.2) |
-| **GLM-4.6V Flash — baseline** | 60.5 | 25.9 | 37.0 | 86.2 | 33.4 |
-| GLM-4.6V Flash + SD3.5 | 56.9 (-3.6) | 24.8 (-1.1) | 34.9 (-2.1) | 60.7 (-25.5) | 28.8 (-4.6) |
-| GLM-4.6V Flash + FLUX.1 | 58.9 (-1.6) | 25.1 (-0.8) | 34.2 (-2.8) | 82.2 (-4.0) | 29.1 (-4.3) |
-| GLM-4.6V Flash + Qwen-Image-Edit | 56.7 (-3.8) | 25.0 (-0.9) | 33.9 (-3.1) | 54.9 (-31.3) | 32.1 (-1.3) |
-| GLM-4.6V Flash + Nano-Banana | 58.9 (-1.6) | 25.4 (-0.5) | 35.1 (-1.9) | 57.9 (-28.3) | 32.5 (-0.9) |
-| **BAGEL — baseline** | 29.4 | 41.3 | 26.2 | 67.0 | 25.6 |
-| BAGEL + Generation | 26.0 (-3.4) | 39.3 (-2.0) | 25.2 (-1.0) | 47.6 (-19.4) | 20.6 (-5.0) |
+[![Paper Table 3: ChartQAPro, VisuLogic, VisualPuzzles, VSTAR, and Rover-TG.](geu_eval/fig/tables/main_results_1.png)](geu_eval/fig/tables/main_results_1.png)
 
-</details>
+[![Paper Table 4: MathVista, SAT, ERQA, RS-Compat., and RS-Config..](geu_eval/fig/tables/main_results_2.png)](geu_eval/fig/tables/main_results_2.png)
 
-<details>
-<summary>Full results: MathVista, SAT, ERQA, RS-Compat., RS-Config.</summary>
-
-| Model / generator | MathVista | SAT | ERQA | RS-Compat. | RS-Config. |
-|---|---:|---:|---:|---:|---:|
-| **Gemini — baseline** | 78.6 | 79.3 | 66.8 | 76.2 | 82.9 |
-| Gemini + Nano-Banana | 74.5 (-4.1) | 76.7 (-2.6) | 64.3 (-2.5) | 76.2 (+0.0) | 81.0 (-1.9) |
-| **Qwen3-VL 4B — baseline** | 62.3 | 66.3 | 44.3 | 45.7 | 80.8 |
-| Qwen3-VL 4B + SD3.5 | 53.3 (-9.0) | 64.7 (-1.6) | 41.8 (-2.5) | 68.6 (+22.9) | 67.5 (-13.3) |
-| Qwen3-VL 4B + FLUX.1 | 58.3 (-4.0) | 65.3 (-1.0) | 43.5 (-0.8) | 65.7 (+20.0) | 68.3 (-12.5) |
-| Qwen3-VL 4B + Qwen-Image-Edit | 48.8 (-13.5) | 60.0 (-6.3) | 38.5 (-5.8) | 69.5 (+23.8) | 75.6 (-5.2) |
-| Qwen3-VL 4B + Nano-Banana | 57.6 (-4.7) | 61.4 (-4.9) | 40.0 (-4.3) | 69.5 (+23.8) | 75.8 (-5.0) |
-| **Qwen3-VL 8B — baseline** | 61.2 | 70.1 | 44.3 | 61.6 | 80.4 |
-| Qwen3-VL 8B + SD3.5 | 52.4 (-8.8) | 64.3 (-5.8) | 40.0 (-4.3) | 77.1 (+15.5) | 77.2 (-3.2) |
-| Qwen3-VL 8B + FLUX.1 | 57.3 (-3.9) | 65.4 (-4.7) | 42.8 (-1.5) | 70.5 (+8.9) | 81.3 (+0.9) |
-| Qwen3-VL 8B + Qwen-Image-Edit | 56.9 (-4.3) | 61.6 (-8.5) | 38.5 (-5.8) | 77.1 (+15.5) | 75.6 (-4.8) |
-| Qwen3-VL 8B + Nano-Banana | 60.7 (-0.5) | 61.8 (-8.3) | 40.0 (-4.3) | 72.4 (+10.8) | 79.4 (-1.0) |
-| **GLM-4.6V Flash — baseline** | 83.3 | 65.8 | 47.8 | 66.7 | 79.8 |
-| GLM-4.6V Flash + SD3.5 | 79.9 (-3.4) | 65.3 (-0.5) | 37.3 (-10.5) | 79.1 (+12.4) | 76.4 (-3.4) |
-| GLM-4.6V Flash + FLUX.1 | 80.1 (-3.2) | 64.0 (-1.8) | 43.0 (-4.8) | 78.1 (+11.4) | 79.7 (-0.1) |
-| GLM-4.6V Flash + Qwen-Image-Edit | 77.0 (-6.3) | 68.0 (+2.2) | 43.0 (-4.8) | 67.6 (+0.9) | 78.8 (-1.0) |
-| GLM-4.6V Flash + Nano-Banana | 80.1 (-3.2) | 68.0 (+2.2) | 43.2 (-4.6) | 71.4 (+4.7) | 76.4 (-3.4) |
-| **BAGEL — baseline** | 41.8 | 63.3 | 43.2 | 46.7 | 82.1 |
-| BAGEL + Generation | 49.9 (+8.1) | 54.7 (-8.6) | 40.8 (-2.4) | 72.4 (+25.7) | 73.2 (-8.9) |
-
-</details>
-
-Parenthesized values are changes in percentage points relative to the matching baseline. RS-Compat. and RS-Config. denote RoboSpatial compatibility and configuration. Improvements are task-dependent; RoboSpatial compatibility is a notable exception to the dominant degradation pattern.
+Small colored numbers show changes in percentage points relative to the matching baseline (green: increase; red: decrease). Bold values mark the best accuracy within each model group, including ties. RS-Compat. and RS-Config. denote RoboSpatial compatibility and configuration. Improvements are task-dependent; RoboSpatial compatibility is a notable exception to the dominant degradation pattern.
 
 ## Repository layout
 
@@ -199,7 +151,7 @@ geu_eval/
   Bagel/        Bundled BAGEL implementation and documentation
 ```
 
-Model checkpoints, complete datasets, generated experiment outputs, and cluster logs are not included. The figure folder contains only the assets needed to redraw the paper figures and the teaser used above; generated render output defaults to an ignored `.build/` directory.
+Model checkpoints, complete datasets, generated experiment outputs, and cluster logs are not included. The figure folder contains reproducible figure sources, required assets, and the teaser and main-table previews used above; generated render output defaults to an ignored `.build/` directory.
 
 ## Citing
 
