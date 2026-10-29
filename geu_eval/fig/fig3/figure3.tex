@@ -1,0 +1,47 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=5.5in,paperheight=3in,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx,booktabs,array}
+\usepackage[table]{xcolor}
+\setmainfont{Times New Roman}
+\newfontfamily\tablefont{Arial}
+\definecolor{basegray}{RGB}{246,247,249}
+\newsavebox{\figfivepanelabox}
+\newsavebox{\figfivelegendbox}
+\newsavebox{\figfiveticksbox}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\vspace*{10pt}
+\noindent\begin{minipage}{\textwidth}
+\centering
+
+\sbox{\figfivepanelabox}{\begin{minipage}{0.49\textwidth}
+    \input{panel_a}\end{minipage}}
+
+\sbox{\figfivelegendbox}{\includegraphics[width=0.49\textwidth]{fig3b-legend.pdf}}
+\sbox{\figfiveticksbox}{\includegraphics[width=0.49\textwidth]{fig3b-ticks.pdf}}
+\begin{minipage}[t]{0.49\textwidth}
+    \centering\offinterlineskip\vspace{0pt}
+    \vspace*{\dimexpr\ht\figfivelegendbox+\dp\figfivelegendbox+4pt\relax}
+    \raisebox{\dp\figfivepanelabox}{\usebox{\figfivepanelabox}}\par
+    \vspace*{\dimexpr\ht\figfiveticksbox+\dp\figfiveticksbox\relax}
+    \vspace{0pt}
+    \parbox[c][1.6em][c]{\linewidth}{\centering\normalsize\bfseries (a) generation policy ablation}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+    \centering\offinterlineskip\vspace{0pt}
+    \usebox{\figfivelegendbox}\par
+    \vspace{4pt}
+
+    \includegraphics[width=\linewidth,height=\dimexpr\ht\figfivepanelabox+\dp\figfivepanelabox\relax]{fig3b-plot.pdf}\par
+    \usebox{\figfiveticksbox}\par
+    \vspace{0pt}
+
+    \parbox[c][1.6em][c]{\linewidth}{\centering\hspace*{44.3pt}\normalsize\bfseries (b) failure attribution}
+\end{minipage}
+\vspace{-.15cm}
+
+\end{minipage}
+\end{document}

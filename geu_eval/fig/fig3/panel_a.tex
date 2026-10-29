@@ -1,0 +1,60 @@
+% Generation-policy ablation: source values and table geometry from the manuscript.
+\centering
+\tablefont\fontsize{8.5}{10.2}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.04}
+\ifdefined\fthreelabw\else
+  \newlength{\fthreelabw}\newlength{\fthreeaccw}\newlength{\fthreecallw}\newlength{\fthreewd}
+\fi
+\providecommand{\fthreewidest}[2]{\settowidth{\fthreewd}{#2}\ifdim\fthreewd>#1\setlength{#1}{\fthreewd}\fi}
+\setlength{\fthreelabw}{0pt}\setlength{\fthreeaccw}{0pt}\setlength{\fthreecallw}{0pt}
+\fthreewidest{\fthreelabw}{\textbf{model / variant}}%
+\fthreewidest{\fthreelabw}{\textbf{Qwen3-VL 4B (text)}}%
+\fthreewidest{\fthreelabw}{\textbf{Qwen3-VL 8B (text)}}%
+\fthreewidest{\fthreelabw}{\quad + \textit{Forced-Gen}}%
+\fthreewidest{\fthreelabw}{\quad + \textit{Selective-Gen}}%
+\fthreewidest{\fthreeaccw}{\textbf{acc.}}%
+\fthreewidest{\fthreeaccw}{35.6}%
+\fthreewidest{\fthreecallw}{\textbf{call (\%)}}%
+\fthreewidest{\fthreecallw}{100.0}%
+\fthreewidest{\fthreecallw}{\textbf{11.5}}%
+\makeatletter
+\providecommand{\fthreebg}[4]{\rlap{\hspace*{-\tabcolsep}\raisebox{\dimexpr-\dp\@arstrutbox-#4\relax}[0pt][0pt]{%
+  \textcolor{#1}{\rule{\dimexpr#2+2\tabcolsep+#3\relax}{\dimexpr\ht\@arstrutbox+\dp\@arstrutbox+#4\relax}}}}}
+\makeatother
+% Body cells: label (L), acc. (A), call (C), and the last column (E); the l-variants are for the
+% last row, which does not extend below the bottom rule.
+\providecommand{\fthL}[2]{\fthreebg{#1}{\fthreelabw}{0.8pt}{0.8pt}#2}
+\providecommand{\fthA}[2]{\fthreebg{#1}{\fthreeaccw}{0.8pt}{0.8pt}\makebox[\fthreeaccw]{#2}}
+\providecommand{\fthC}[2]{\fthreebg{#1}{\fthreecallw}{0.8pt}{0.8pt}\makebox[\fthreecallw]{#2}}
+\providecommand{\fthE}[2]{\fthreebg{#1}{\fthreecallw}{0pt}{0.8pt}\makebox[\fthreecallw]{#2}}
+\providecommand{\fthLl}[2]{\fthreebg{#1}{\fthreelabw}{0.8pt}{0pt}#2}
+\providecommand{\fthAl}[2]{\fthreebg{#1}{\fthreeaccw}{0.8pt}{0pt}\makebox[\fthreeaccw]{#2}}
+\providecommand{\fthCl}[2]{\fthreebg{#1}{\fthreecallw}{0.8pt}{0pt}\makebox[\fthreecallw]{#2}}
+\providecommand{\fthEl}[2]{\fthreebg{#1}{\fthreecallw}{0pt}{0pt}\makebox[\fthreecallw]{#2}}
+
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{w{l}{\fthreelabw}w{c}{\fthreeaccw}w{c}{\fthreecallw}w{c}{\fthreeaccw}w{c}{\fthreecallw}}
+\toprule
+\textbf{model / variant}
+& \multicolumn{2}{c}{\textbf{ChartQAPro}}
+& \multicolumn{2}{c}{\textbf{VSTAR}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+& \textbf{acc.} & \textbf{call (\%)}
+& \textbf{acc.} & \textbf{call (\%)} \\
+\specialrule{\lightrulewidth}{\aboverulesep}{0pt}
+\fthL{basegray}{\textbf{Qwen3-VL 4B (text)}}
+& \fthA{basegray}{35.6} & \fthC{basegray}{0.0} & \fthA{basegray}{81.3} & \fthE{basegray}{0.0} \\
+\fthL{white}{\quad + \textit{Forced-Gen}}
+& \fthA{red!7}{35.5} & \fthC{white}{100.0} & \fthA{red!7}{77.5} & \fthE{white}{100.0} \\
+\fthL{white}{\quad + \textit{Selective-Gen}}
+& \fthA{white}{35.6} & \fthC{white}{\textbf{9.8}} & \fthA{red!7}{80.6} & \fthE{white}{\textbf{4.0}} \\
+\fthL{basegray}{\textbf{Qwen3-VL 8B (text)}}
+& \fthA{basegray}{40.8} & \fthC{basegray}{0.0} & \fthA{basegray}{81.6} & \fthE{basegray}{0.0} \\
+\fthL{white}{\quad + \textit{Forced-Gen}}
+& \fthA{red!7}{38.7} & \fthC{white}{100.0} & \fthA{red!7}{69.6} & \fthE{white}{100.0} \\
+\fthLl{white}{\quad + \textit{Selective-Gen}}
+& \fthAl{red!7}{40.2} & \fthCl{white}{\textbf{11.5}} & \fthAl{white}{81.6} & \fthEl{white}{\textbf{2.0}} \\
+\specialrule{\heavyrulewidth}{0pt}{\belowrulesep}
+\end{tabular}%
+}
