@@ -1,0 +1,886 @@
+[
+  {
+    "headers": [
+      "ChartQAPro",
+      "VisuLogic",
+      "VisualPuzzles",
+      "VSTAR",
+      "Rover-TG"
+    ],
+    "groups": [
+      {
+        "name": "Gemini",
+        "baseline": [
+          66.4,
+          36.4,
+          46.2,
+          88.0,
+          41.9
+        ],
+        "baseline_bold": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "rows": [
+          {
+            "name": "Nano-Banana",
+            "accuracy": [
+              58.1,
+              34.1,
+              34.9,
+              71.7,
+              22.1
+            ],
+            "delta": [
+              -8.3,
+              -2.3,
+              -11.3,
+              -16.3,
+              -19.8
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Qwen3-VL 4B",
+        "baseline": [
+          35.6,
+          26.3,
+          22.1,
+          81.3,
+          31.9
+        ],
+        "baseline_bold": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "rows": [
+          {
+            "name": "SD3.5",
+            "accuracy": [
+              33.6,
+              25.4,
+              23.3,
+              63.4,
+              18.3
+            ],
+            "delta": [
+              -2.0,
+              -0.9,
+              1.2,
+              -17.9,
+              -13.6
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "FLUX.1",
+            "accuracy": [
+              35.5,
+              26.0,
+              22.7,
+              77.5,
+              18.3
+            ],
+            "delta": [
+              -0.1,
+              -0.3,
+              0.6,
+              -3.8,
+              -13.6
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Qwen-Image-Edit",
+            "accuracy": [
+              33.2,
+              24.7,
+              21.9,
+              50.8,
+              16.0
+            ],
+            "delta": [
+              -2.4,
+              -1.6,
+              -0.2,
+              -30.5,
+              -15.9
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Nano-Banana",
+            "accuracy": [
+              35.2,
+              24.9,
+              23.4,
+              59.7,
+              21.5
+            ],
+            "delta": [
+              -0.4,
+              -1.4,
+              1.3,
+              -21.6,
+              -10.4
+            ],
+            "bold": [
+              false,
+              false,
+              true,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Qwen3-VL 8B",
+        "baseline": [
+          40.8,
+          25.6,
+          23.1,
+          81.6,
+          22.9
+        ],
+        "baseline_bold": [
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "rows": [
+          {
+            "name": "SD3.5",
+            "accuracy": [
+              38.6,
+              24.4,
+              23.4,
+              54.5,
+              17.4
+            ],
+            "delta": [
+              -2.2,
+              -1.2,
+              0.3,
+              -27.1,
+              -5.5
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "FLUX.1",
+            "accuracy": [
+              38.7,
+              25.1,
+              22.4,
+              69.6,
+              18.9
+            ],
+            "delta": [
+              -2.1,
+              -0.5,
+              -0.7,
+              -12.0,
+              -4.0
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Qwen-Image-Edit",
+            "accuracy": [
+              38.3,
+              25.4,
+              23.4,
+              50.8,
+              22.1
+            ],
+            "delta": [
+              -2.5,
+              -0.2,
+              0.3,
+              -30.8,
+              -0.8
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Nano-Banana",
+            "accuracy": [
+              40.4,
+              26.4,
+              25.0,
+              58.3,
+              24.1
+            ],
+            "delta": [
+              -0.4,
+              0.8,
+              1.9,
+              -23.3,
+              1.2
+            ],
+            "bold": [
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "name": "GLM-4.6V Flash",
+        "baseline": [
+          60.5,
+          25.9,
+          37.0,
+          86.2,
+          33.4
+        ],
+        "baseline_bold": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "rows": [
+          {
+            "name": "SD3.5",
+            "accuracy": [
+              56.9,
+              24.8,
+              34.9,
+              60.7,
+              28.8
+            ],
+            "delta": [
+              -3.6,
+              -1.1,
+              -2.1,
+              -25.5,
+              -4.6
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "FLUX.1",
+            "accuracy": [
+              58.9,
+              25.1,
+              34.2,
+              82.2,
+              29.1
+            ],
+            "delta": [
+              -1.6,
+              -0.8,
+              -2.8,
+              -4.0,
+              -4.3
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Qwen-Image-Edit",
+            "accuracy": [
+              56.7,
+              25.0,
+              33.9,
+              54.9,
+              32.1
+            ],
+            "delta": [
+              -3.8,
+              -0.9,
+              -3.1,
+              -31.3,
+              -1.3
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Nano-Banana",
+            "accuracy": [
+              58.9,
+              25.4,
+              35.1,
+              57.9,
+              32.5
+            ],
+            "delta": [
+              -1.6,
+              -0.5,
+              -1.9,
+              -28.3,
+              -0.9
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "name": "BAGEL",
+        "baseline": [
+          29.4,
+          41.3,
+          26.2,
+          67.0,
+          25.6
+        ],
+        "baseline_bold": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "rows": [
+          {
+            "name": "Generation",
+            "accuracy": [
+              26.0,
+              39.3,
+              25.2,
+              47.6,
+              20.6
+            ],
+            "delta": [
+              -3.4,
+              -2.0,
+              -1.0,
+              -19.4,
+              -5.0
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "headers": [
+      "MathVista",
+      "SAT",
+      "ERQA",
+      "RS-Compat.",
+      "RS-Config."
+    ],
+    "groups": [
+      {
+        "name": "Gemini",
+        "baseline": [
+          78.6,
+          79.3,
+          66.8,
+          76.2,
+          82.9
+        ],
+        "baseline_bold": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "rows": [
+          {
+            "name": "Nano-Banana",
+            "accuracy": [
+              74.5,
+              76.7,
+              64.3,
+              76.2,
+              81.0
+            ],
+            "delta": [
+              -4.1,
+              -2.6,
+              -2.5,
+              0.0,
+              -1.9
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Qwen3-VL 4B",
+        "baseline": [
+          62.3,
+          66.3,
+          44.3,
+          45.7,
+          80.8
+        ],
+        "baseline_bold": [
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "rows": [
+          {
+            "name": "SD3.5",
+            "accuracy": [
+              53.3,
+              64.7,
+              41.8,
+              68.6,
+              67.5
+            ],
+            "delta": [
+              -9.0,
+              -1.6,
+              -2.5,
+              22.9,
+              -13.3
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "FLUX.1",
+            "accuracy": [
+              58.3,
+              65.3,
+              43.5,
+              65.7,
+              68.3
+            ],
+            "delta": [
+              -4.0,
+              -1.0,
+              -0.8,
+              20.0,
+              -12.5
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Qwen-Image-Edit",
+            "accuracy": [
+              48.8,
+              60.0,
+              38.5,
+              69.5,
+              75.6
+            ],
+            "delta": [
+              -13.5,
+              -6.3,
+              -5.8,
+              23.8,
+              -5.2
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "name": "Nano-Banana",
+            "accuracy": [
+              57.6,
+              61.4,
+              40.0,
+              69.5,
+              75.8
+            ],
+            "delta": [
+              -4.7,
+              -4.9,
+              -4.3,
+              23.8,
+              -5.0
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Qwen3-VL 8B",
+        "baseline": [
+          61.2,
+          70.1,
+          44.3,
+          61.6,
+          80.4
+        ],
+        "baseline_bold": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "rows": [
+          {
+            "name": "SD3.5",
+            "accuracy": [
+              52.4,
+              64.3,
+              40.0,
+              77.1,
+              77.2
+            ],
+            "delta": [
+              -8.8,
+              -5.8,
+              -4.3,
+              15.5,
+              -3.2
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "name": "FLUX.1",
+            "accuracy": [
+              57.3,
+              65.4,
+              42.8,
+              70.5,
+              81.3
+            ],
+            "delta": [
+              -3.9,
+              -4.7,
+              -1.5,
+              8.9,
+              0.9
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "name": "Qwen-Image-Edit",
+            "accuracy": [
+              56.9,
+              61.6,
+              38.5,
+              77.1,
+              75.6
+            ],
+            "delta": [
+              -4.3,
+              -8.5,
+              -5.8,
+              15.5,
+              -4.8
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "name": "Nano-Banana",
+            "accuracy": [
+              60.7,
+              61.8,
+              40.0,
+              72.4,
+              79.4
+            ],
+            "delta": [
+              -0.5,
+              -8.3,
+              -4.3,
+              10.8,
+              -1.0
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "name": "GLM-4.6V Flash",
+        "baseline": [
+          83.3,
+          65.8,
+          47.8,
+          66.7,
+          79.8
+        ],
+        "baseline_bold": [
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "rows": [
+          {
+            "name": "SD3.5",
+            "accuracy": [
+              79.9,
+              65.3,
+              37.3,
+              79.1,
+              76.4
+            ],
+            "delta": [
+              -3.4,
+              -0.5,
+              -10.5,
+              12.4,
+              -3.4
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "name": "FLUX.1",
+            "accuracy": [
+              80.1,
+              64.0,
+              43.0,
+              78.1,
+              79.7
+            ],
+            "delta": [
+              -3.2,
+              -1.8,
+              -4.8,
+              11.4,
+              -0.1
+            ],
+            "bold": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Qwen-Image-Edit",
+            "accuracy": [
+              77.0,
+              68.0,
+              43.0,
+              67.6,
+              78.8
+            ],
+            "delta": [
+              -6.3,
+              2.2,
+              -4.8,
+              0.9,
+              -1.0
+            ],
+            "bold": [
+              false,
+              true,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "Nano-Banana",
+            "accuracy": [
+              80.1,
+              68.0,
+              43.2,
+              71.4,
+              76.4
+            ],
+            "delta": [
+              -3.2,
+              2.2,
+              -4.6,
+              4.7,
+              -3.4
+            ],
+            "bold": [
+              false,
+              true,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "name": "BAGEL",
+        "baseline": [
+          41.8,
+          63.3,
+          43.2,
+          46.7,
+          82.1
+        ],
+        "baseline_bold": [
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        "rows": [
+          {
+            "name": "Generation",
+            "accuracy": [
+              49.9,
+              54.7,
+              40.8,
+              72.4,
+              73.2
+            ],
+            "delta": [
+              8.1,
+              -8.6,
+              -2.4,
+              25.7,
+              -8.9
+            ],
+            "bold": [
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
