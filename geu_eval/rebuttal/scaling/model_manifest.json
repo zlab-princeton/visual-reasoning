@@ -1,0 +1,10 @@
+[
+  {
+    "repo": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  {
+    "repo": "black-forest-labs/FLUX.1-Kontext-dev",
+    "revision": "24e9dedc4ef646698dc8eb4e18ae2cec3c9fea0d"
+  }
+]

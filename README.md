@@ -1,16 +1,22 @@
-# Visual Reasoning Meets Image Generation: How Far Does It Go?
+# Can Image Generation Help Visual Reasoning? An Empirical Study
 
 Research code and reproducible figures for a systematic study of image generation as an intermediate step in visual reasoning.
 
-![Teaser: a VLM prompts an image generator, then reasons over the generated image; accuracy decreases on average.](geu_eval/fig/fig1/teaser.png)
+![Figure 1. A stool changes color in a generated helper. The accuracy plot and six image pairs show how generation can change visual evidence.](geu_eval/fig/fig1/teaser.png)
 
 ## Abstract
 
-Language models *think in words*; then multimodal models might *think in images*. So we build a pipeline: when a model receives a visual question, it prompts an image generator and uses the output as additional context to answer. Yet, for both vision-language and unified models, we find that reasoning with image generation generally reduces accuracy. Compared with reasoning in text, mean accuracy drops 3.7 points, with declines in 82% of evaluations. We identify two limitations: (1) poor generation prompts and inaccurate generated images drive most failures; and (2) additional image generation yields smaller gains than additional textual reasoning. Overall, adding visual generation expands what models can produce, but for today it does not automatically make them better reasoners.
+We test whether a generated helper improves the answer to a visual question. Across 13 modular VLM–generator pairs, generation lowers mean accuracy by 3.7 percentage points. Both unified models, BAGEL and Janus-Pro-7B, lose accuracy on eight of ten tasks. On VSTAR, adding a generated helper to the same planning hint lowers accuracy by 10.47 points. Across ten repeated edits, ChartQAPro and MathVista stay below their no-generation baselines, while ERQA gains three points.
 
-## News
+## Additional experiments
 
-<!-- Add dated announcements here. -->
+| Experiment | Scope | Paper results |
+| --- | --- | --- |
+| Janus-Pro-7B | 5,906 paired questions, ten tasks | [Table 3](geu_eval/fig/tables/main_results_1.png) and [Table 4](geu_eval/fig/tables/main_results_2.png) |
+| Fixed-hint scaling | Eight checkpoints from zero to ten edits on three tasks | [Table 10](geu_eval/fig/tables/extended_visual_scaling.png) |
+| Matched helper controls | Hint only, repeated original, generated helper, eligible crops, and evidence-preserving hints on three tasks | [Table 11](geu_eval/fig/tables/matched_helpers.png) |
+
+The released per-question scores reproduce the reported accuracies and paired error counts on CPU. The guide also gives commands for inference and semantic scoring. [Code, scores, and reproduction guide](geu_eval/rebuttal/README.md)
 
 ## Quick Start
 
@@ -126,11 +132,11 @@ python src/llm_judge_eval.py \
   --max_concurrency 4 --resume
 ```
 
-This is an example judge invocation, not a claim that all table entries use this judge. Match the evaluation protocol for the experiment being reproduced. Deterministic evaluators are also available under [src/evaluation/](geu_eval/src/evaluation/) and in `src/eval_vstar.py`; the ChartQAPro evaluator additionally requires `anls`.
+The original experiments used Gemini-2.5-Flash for semantic scoring. The Janus, matched-control, and extended scaling experiments used Gemini-2.5-Flash-Lite. Deterministic evaluators are also available under [src/evaluation/](geu_eval/src/evaluation/) and in `src/eval_vstar.py`; the ChartQAPro evaluator additionally requires `anls`.
 
 ## Benchmark results
 
-Reported accuracies (%) from the manuscript are included as [structured source data](geu_eval/fig/data/benchmarks.json). They are not newly measured by the figure scripts. Across **13 modular VLM–generator pairs × 10 tasks**, the mean changes from **54.2% to 50.5%** (−3.7 percentage points); **106/130 comparisons** decline (82% rounded). Each generator is paired with its own VLM baseline; models with more generators contribute more pairs. BAGEL is shown below but excluded from this modular aggregate.
+Reported accuracies (%) from the manuscript are included as [structured source data](geu_eval/fig/data/benchmarks.json). They are not newly measured by the figure scripts. Across **13 modular VLM–generator pairs × 10 tasks**, the mean changes from **54.2% to 50.5%** (−3.7 percentage points); **106/130 comparisons** decline (82% rounded). Each generator is paired with its own VLM baseline; models with more generators contribute more pairs. BAGEL and Janus-Pro-7B appear in the separate unified-model rows.
 
 The main tables below are reproduced directly from the paper. Click either image to view it at full resolution.
 
@@ -147,11 +153,12 @@ geu_eval/
   src/          Inference, generation, judging, and evaluation
   preprocess/   Benchmark adapters
   scripts/      Experiment presets and cluster launchers
-  fig/          Current Figures 1–5, source data, and a portable rendering entry point
+  fig/          Current Figures 1–5, result tables, source data, and rendering scripts
+  rebuttal/     Janus, sequential scaling, matched controls, and paired question-level scores
   Bagel/        Bundled BAGEL implementation and documentation
 ```
 
-Model checkpoints, complete datasets, generated experiment outputs, and cluster logs are not included. The figure folder contains reproducible figure sources, required assets, and the teaser and main-table previews used above; generated render output defaults to an ignored `.build/` directory.
+Model checkpoints, complete datasets, generated experiment outputs, and cluster logs are not included. The figure folder includes source assets and the published previews. Figure renders default to the ignored `.build/` directory.
 
 ## Citing
 

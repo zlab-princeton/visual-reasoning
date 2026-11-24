@@ -1,0 +1,98 @@
+{
+  "ChartQAPro": {
+    "baseline -> round10": {
+      "n": 1425,
+      "delta_pp": -1.7543859649122806,
+      "ci95_pp": [
+        -3.2280701754385963,
+        -0.2807017543859649
+      ],
+      "corrected": 43,
+      "introduced": 68
+    },
+    "round01 -> round10": {
+      "n": 1425,
+      "delta_pp": -0.21052631578947367,
+      "ci95_pp": [
+        -1.263157894736842,
+        0.7719298245614035
+      ],
+      "corrected": 28,
+      "introduced": 31
+    },
+    "round01 -> round02": {
+      "n": 1425,
+      "delta_pp": 0.2807017543859649,
+      "ci95_pp": [
+        -0.42105263157894735,
+        0.9122807017543859
+      ],
+      "corrected": 14,
+      "introduced": 10
+    }
+  },
+  "ERQA": {
+    "baseline -> round10": {
+      "n": 400,
+      "delta_pp": 3.0,
+      "ci95_pp": [
+        -0.5,
+        6.5
+      ],
+      "corrected": 32,
+      "introduced": 20
+    },
+    "round01 -> round10": {
+      "n": 400,
+      "delta_pp": 3.0,
+      "ci95_pp": [
+        0.5,
+        5.75
+      ],
+      "corrected": 20,
+      "introduced": 8
+    },
+    "round01 -> round02": {
+      "n": 400,
+      "delta_pp": 1.5,
+      "ci95_pp": [
+        -0.5,
+        3.75
+      ],
+      "corrected": 12,
+      "introduced": 6
+    }
+  },
+  "MathVista": {
+    "baseline -> round10": {
+      "n": 1000,
+      "delta_pp": -1.4,
+      "ci95_pp": [
+        -4.3,
+        1.4
+      ],
+      "corrected": 101,
+      "introduced": 115
+    },
+    "round01 -> round10": {
+      "n": 1000,
+      "delta_pp": 0.4,
+      "ci95_pp": [
+        -1.7,
+        2.5
+      ],
+      "corrected": 65,
+      "introduced": 61
+    },
+    "round01 -> round02": {
+      "n": 1000,
+      "delta_pp": 0.7,
+      "ci95_pp": [
+        -1.4,
+        2.8
+      ],
+      "corrected": 61,
+      "introduced": 54
+    }
+  }
+}

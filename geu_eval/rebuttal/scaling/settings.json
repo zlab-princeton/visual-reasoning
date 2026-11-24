@@ -1,0 +1,27 @@
+{
+  "answer_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    10
+  ],
+  "generation": {
+    "batch_size": 1,
+    "size": 768,
+    "steps": 24,
+    "guidance": 2.5,
+    "true_cfg_scale": 1.0,
+    "seed_base": 1234,
+    "seed_mode": "uid"
+  },
+  "answer": {
+    "batch_size": 1,
+    "max_tokens": 1024,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_images": 16
+  }
+}

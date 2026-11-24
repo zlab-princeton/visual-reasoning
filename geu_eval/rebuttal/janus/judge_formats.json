@@ -1,0 +1,4 @@
+{
+  "concise_suffix": "\nOutput formatting only: Keep normalized_pred and normalized_answer concise, each at most 100 characters. Summarize long predictions instead of copying them. Do not expand numbers into repeated digits. Emit exactly one JSON object and stop after its closing brace. The correctness criteria above remain unchanged.\n",
+  "decision_suffix": "Return ONLY a single JSON object with one key: correct (boolean). Example format: {\"correct\": false}. Do not include normalized predictions, explanations or any other text."
+}

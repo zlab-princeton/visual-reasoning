@@ -1,0 +1,17 @@
+{
+  "hint_only -> generated": {
+    "original_n": 191,
+    "non_limit_pair_n": 190,
+    "delta_pp": -11.052631578947368
+  },
+  "preserve_hint_only -> preserve_generated": {
+    "original_n": 191,
+    "non_limit_pair_n": 184,
+    "delta_pp": -9.782608695652174
+  },
+  "crop_zoom -> generated": {
+    "original_n": 43,
+    "non_limit_pair_n": 43,
+    "delta_pp": -20.930232558139537
+  }
+}

@@ -17,15 +17,17 @@ def find_chrome(value=None):
     raise RuntimeError("Chrome/Chromium is required. Pass --chrome PATH or set CHROME_BIN.")
 
 
-def figure_args(description, browser=False):
+def figure_args(description, browser=False, published_panels=False):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--chrome", help="Path to Chrome/Chromium (HTML figures only).")
     parser.add_argument("--skip-latex", action="store_true", help="Only render Figure 3(b), without assembling the LaTeX table.")
+    if published_panels:
+        parser.add_argument("--published-panels", action="store_true", help="Compose Figure 1 from its published vector panels.")
     args = parser.parse_args()
     args.out_dir = args.out_dir.resolve()
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    if browser:
+    if browser and not (published_panels and args.published_panels):
         args.chrome = find_chrome(args.chrome)
     return args
 
@@ -59,17 +61,18 @@ def pdf_preview(pdf, dpi=240):
         doc[0].get_pixmap(dpi=dpi, alpha=False).save(pdf.with_suffix(".png"))
 
 
-def assemble_teaser(folder):
+def assemble_teaser(folder, panels):
+    """Stack both panels at 5.5 inches wide with the manuscript's 0.10-inch gap."""
     import pymupdf
-    with pymupdf.open() as doc:
-        page = doc.new_page(width=5.5*72, height=3.95*72)
-        for suffix, rect in [("a", (0, 0, 1.883*72, 3.95*72)),
-                             ("b", ((5.5-3.467)*72, 0, 5.5*72, 1.351*72)),
-                             ("c", ((5.5-3.467)*72, (1.351+.10)*72, 5.5*72, 3.95*72))]:
-            with pymupdf.open(folder / f"fig1{suffix}.pdf") as src:
-                page.show_pdf_page(pymupdf.Rect(rect), src, 0)
-        pdf = folder / "fig1.pdf"
-        doc.save(pdf)
+    width, gap = 5.5 * 72, 0.10 * 72
+    with pymupdf.open(panels / "top.pdf") as top, pymupdf.open(panels / "bottom.pdf") as bottom:
+        heights = [width * panel[0].rect.height / panel[0].rect.width for panel in (top, bottom)]
+        with pymupdf.open() as doc:
+            page = doc.new_page(width=width, height=sum(heights) + gap)
+            for panel, y, height in ((top, 0, heights[0]), (bottom, heights[0] + gap, heights[1])):
+                page.show_pdf_page(pymupdf.Rect(0, y, width, y + height), panel, 0)
+            pdf = folder / "fig1.pdf"
+            doc.save(pdf)
     pdf_preview(pdf)
 
 

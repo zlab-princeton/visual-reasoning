@@ -4,11 +4,12 @@ The folders use the **current manuscript figure numbers**. Figure 3 is the gener
 
 | Folder | Source | Outputs |
 |---|---|---|
-| `fig1/` | `build.py`, 14 example images in `assets/`, shared benchmark data | Three teaser panels, editable HTML/photo layers, assembled `fig1.pdf` / `.png` |
+| `fig1/` | `build.py`, 14 example images in `assets/`, shared benchmark data | Two teaser panels, the published vector panels, and assembled `fig1.pdf` / `.png` |
 | `fig2/` | `source.html`, two images, `build.py` | Framework `fig2.pdf` / `.png` |
 | `fig3/` | `build.py`, `panel_a.tex`, `figure3.tex` | Dot-plot PDF/SVG/PNG components; full table + plot `fig3.pdf` / `.png` |
 | `fig4/` | `build.py`, 12 example images | Three case-study rows with editable HTML, assembled `fig4.pdf` / `.png` |
-| `fig5/` | `build.py` with source values | Scaling `fig5.pdf` / `.svg` / `.png` / `.html` |
+| `fig5/` | `build.py` with source values | [Published Figure 5](fig5/scaling.pdf) and regenerated PDF, SVG, PNG, and HTML |
+| `tables/` | `build.py` and the four manuscript TeX tables | Main Tables 3–4 and Appendix Tables 10–11, in PDF and PNG |
 | `data/` | `benchmarks.json` | Reported main-table accuracies and deltas used by the teaser and root README |
 
 ## Install
@@ -36,7 +37,12 @@ python geu_eval/fig/render.py all --out-dir /tmp/paper-figures
 
 # Or render one figure.
 python geu_eval/fig/render.py fig1 --out-dir /tmp/paper-figures
+
+# Recreate the exact README teaser using the published vector panels.
+python geu_eval/fig/fig1/build.py --published-panels --out-dir /tmp/paper-figures/published-fig1
+
 python geu_eval/fig/render.py fig5 --out-dir /tmp/paper-figures
+python geu_eval/fig/tables/build.py --out-dir /tmp/paper-figures/tables
 
 # Without TeX, reproduce only the dot-plot part of Figure 3.
 python geu_eval/fig/render.py fig3 --skip-latex --out-dir /tmp/paper-figures
@@ -48,9 +54,9 @@ For Figures 1 and 4, the generator keeps editable HTML and supporting image laye
 
 ## What is reproduced
 
-The source is the October 28 manuscript revision. The mapping to its source asset names is:
+The figure sources correspond to these arXiv manuscript assets.
 
-- Figure 1: `make_fig1_19.py`, panels `fig1-19a/b/c`.
+- Figure 1 stacks the two panels of `make_fig1_24.py` at a width of 5.5 inches with a 0.10-inch gap. The README preview uses the original [top](fig1/panels/top.pdf) and [bottom](fig1/panels/bottom.pdf) vector panels.
 - Figure 2: `fig2-D.html`.
 - Figure 3(b): `fig5-d.py`; panel (a): `ablation_prompts_v2.tex`.
 - Figure 4: `make_fig4_8.py` row (a) and unchanged rows (b)/(c) from `make_fig4_7.py`, combined into one generator.
@@ -58,4 +64,6 @@ The source is the October 28 manuscript revision. The mapping to its source asse
 
 Publication data, selected examples, panel geometry, and colors are retained; machine-specific paths and obsolete version-selection code are removed. The browser PDFs are not downsampled with Ghostscript, so their file size and raster-image compression can differ from the manuscript exports. Font/browser/Matplotlib versions can also change PDF metadata and small rendering details; byte-identical PDFs across platforms are not promised.
 
-`benchmarks.json` contains **reported aggregate results**, not per-example predictions. The teaser average weights each of the 13 modular VLM–generator pairs equally across ten tasks; BAGEL is excluded from that aggregate. Figures 3/5 use the reported failure proportions and ablations. Redrawing these figures does not rerun model inference or the human failure annotations. Image examples remain illustrative benchmark material; obtain full benchmark datasets from their original providers under their respective terms.
+`benchmarks.json` contains **reported aggregate results**, not per-example predictions. The teaser average weights each of the 13 modular VLM–generator pairs equally across ten tasks; The two unified models are reported separately. Figures 3/5 use the reported failure proportions and ablations. Redrawing these figures does not rerun model inference or the human failure annotations. Image examples remain illustrative benchmark material; obtain full benchmark datasets from their original providers under their respective terms.
+
+The four result tables use the manuscript’s Times face, TeX rules, spacing, and group colors. Their publisher-ready sources need XeLaTeX with `times`, `booktabs`, `environ`, `pgf`, and `xcolor`. [Table sources and previews](tables)

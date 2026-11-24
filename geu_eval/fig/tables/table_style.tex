@@ -1,0 +1,25 @@
+\newcommand{\tablefont}{\normalfont}
+\newcommand{\gain}[1]{\cellcolor{green!11}#1}
+\newcommand{\drop}[1]{\cellcolor{red!7}#1}
+\newcommand{\tablebody}{%
+  \arrayrulecolor{black}\setlength{\arrayrulewidth}{0.3pt}\tablefont\fontsize{9}{10.8}\selectfont%
+  \renewcommand{\arraystretch}{1.06}%
+  \setlength{\tabcolsep}{3pt}%
+  \setlength{\aboverulesep}{1.2pt}%
+  \setlength{\belowrulesep}{1.2pt}%
+  \setlength{\heavyrulewidth}{0.65pt}%
+  \setlength{\lightrulewidth}{0.4pt}%
+}
+\newsavebox{\tablemeasurebox}
+\newcount\tablecolumngaps
+\NewEnviron{fittedtabular}[3]{%
+  \begingroup%
+  \setlength{\tabcolsep}{0pt}%
+  \sbox{\tablemeasurebox}{\begin{tabular}{#3}\BODY\end{tabular}}%
+  \tablecolumngaps=\numexpr2*#2\relax%
+  \setlength{\tabcolsep}{\dimexpr(#1-\wd\tablemeasurebox)/\tablecolumngaps\relax}%
+  \begin{tabular}{#3}\BODY\end{tabular}%
+  \endgroup%
+}
+\definecolor{tablegain}{HTML}{21804A}
+\definecolor{tabledrop}{HTML}{B64040}

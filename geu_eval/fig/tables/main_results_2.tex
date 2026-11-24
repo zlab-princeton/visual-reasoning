@@ -1,0 +1,59 @@
+\centering
+\begingroup
+\tablebody\normalsize
+\definecolor{tablezero}{gray}{0.45}
+\newcommand{\change}[2]{{\fontsize{8.5}{10}\selectfont\textcolor{#1}{#2}}}
+\ifdefined\resvalw\else\newlength{\resvalw}\newlength{\reschw}\fi
+\settowidth{\resvalw}{\textbf{00.0}}
+\settowidth{\reschw}{\change{black}{\textminus{}00.0}}
+\newcommand{\res}[2]{\makebox[\resvalw][r]{#1}\hspace{3pt}\makebox[\reschw][l]{#2}}
+\newcommand{\modelindent}{\hspace{1.2em}}
+\newcommand{\generatorrow}{\hspace{2.4em}}
+\definecolor{geminirow}{HTML}{E4EDF8}
+\pgfdeclarehorizontalshading{geminifade}{10pt}{color(0pt)=(geminirow); color(100pt)=(geminirow)}
+\definecolor{qwenrow}{HTML}{ECE7F5}
+\pgfdeclarehorizontalshading{qwenfade}{10pt}{color(0pt)=(qwenrow); color(100pt)=(qwenrow)}
+\definecolor{glmrow}{HTML}{E5F1E8}
+\pgfdeclarehorizontalshading{glmfade}{10pt}{color(0pt)=(glmrow); color(100pt)=(glmrow)}
+\definecolor{bagelrow}{HTML}{F7E8EE}
+\pgfdeclarehorizontalshading{bagelfade}{10pt}{color(0pt)=(bagelrow); color(100pt)=(bagelrow)}
+\definecolor{janusrow}{HTML}{F9E9C0}
+\pgfdeclarehorizontalshading{janusfade}{10pt}{color(0pt)=(janusrow); color(100pt)=(janusrow)}
+\makeatletter
+\newcommand{\modelrow}[1]{%
+  \makebox[0pt][l]{\hspace*{-\tabcolsep}%
+    \raisebox{-\dp\@arstrutbox}[0pt][0pt]{%
+      \resizebox{\linewidth}{\dimexpr\ht\@arstrutbox+\dp\@arstrutbox\relax}{\pgfuseshading{#1}}}}}
+\makeatother
+\begin{fittedtabular}{\linewidth}{6}{l*{5}{c}}
+\toprule
+ & \makebox[0pt]{MathVista} & \makebox[0pt]{SAT} & \makebox[0pt]{ERQA} & \makebox[0pt]{RS-Compat.} & \makebox[0pt]{RS-Config.} \\
+\midrule
+\multicolumn{6}{l}{\textbf{VLM + generator}} \\
+\modelrow{geminifade}\modelindent Gemini & \res{\textbf{78.6}}{} & \res{\textbf{79.3}}{} & \res{\textbf{66.8}}{} & \res{\textbf{76.2}}{} & \res{\textbf{82.9}}{} \\
+\generatorrow + Nano-Banana & \res{74.5}{\change{tabledrop}{\textminus{}4.1}} & \res{76.7}{\change{tabledrop}{\textminus{}2.6}} & \res{64.3}{\change{tabledrop}{\textminus{}2.5}} & \res{\textbf{76.2}}{\change{tablezero}{0.0}} & \res{81.0}{\change{tabledrop}{\textminus{}1.9}} \\
+\modelrow{qwenfade}\modelindent Qwen3-VL 4B & \res{\textbf{62.3}}{} & \res{\textbf{66.3}}{} & \res{\textbf{44.3}}{} & \res{45.7}{} & \res{\textbf{80.8}}{} \\
+\generatorrow + SD3.5 & \res{53.3}{\change{tabledrop}{\textminus{}9.0}} & \res{64.7}{\change{tabledrop}{\textminus{}1.6}} & \res{41.8}{\change{tabledrop}{\textminus{}2.5}} & \res{68.6}{\change{tablegain}{+22.9}} & \res{67.5}{\change{tabledrop}{\textminus{}13.3}} \\
+\generatorrow + FLUX.1 & \res{58.3}{\change{tabledrop}{\textminus{}4.0}} & \res{65.3}{\change{tabledrop}{\textminus{}1.0}} & \res{43.5}{\change{tabledrop}{\textminus{}0.8}} & \res{65.7}{\change{tablegain}{+20.0}} & \res{68.3}{\change{tabledrop}{\textminus{}12.5}} \\
+\generatorrow + Qwen-Image-Edit & \res{48.8}{\change{tabledrop}{\textminus{}13.5}} & \res{60.0}{\change{tabledrop}{\textminus{}6.3}} & \res{38.5}{\change{tabledrop}{\textminus{}5.8}} & \res{\textbf{69.5}}{\change{tablegain}{+23.8}} & \res{75.6}{\change{tabledrop}{\textminus{}5.2}} \\
+\generatorrow + Nano-Banana & \res{57.6}{\change{tabledrop}{\textminus{}4.7}} & \res{61.4}{\change{tabledrop}{\textminus{}4.9}} & \res{40.0}{\change{tabledrop}{\textminus{}4.3}} & \res{\textbf{69.5}}{\change{tablegain}{+23.8}} & \res{75.8}{\change{tabledrop}{\textminus{}5.0}} \\
+\modelrow{qwenfade}\modelindent Qwen3-VL 8B & \res{\textbf{61.2}}{} & \res{\textbf{70.1}}{} & \res{\textbf{44.3}}{} & \res{61.6}{} & \res{80.4}{} \\
+\generatorrow + SD3.5 & \res{52.4}{\change{tabledrop}{\textminus{}8.8}} & \res{64.3}{\change{tabledrop}{\textminus{}5.8}} & \res{40.0}{\change{tabledrop}{\textminus{}4.3}} & \res{\textbf{77.1}}{\change{tablegain}{+15.5}} & \res{77.2}{\change{tabledrop}{\textminus{}3.2}} \\
+\generatorrow + FLUX.1 & \res{57.3}{\change{tabledrop}{\textminus{}3.9}} & \res{65.4}{\change{tabledrop}{\textminus{}4.7}} & \res{42.8}{\change{tabledrop}{\textminus{}1.5}} & \res{70.5}{\change{tablegain}{+8.9}} & \res{\textbf{81.3}}{\change{tablegain}{+0.9}} \\
+\generatorrow + Qwen-Image-Edit & \res{56.9}{\change{tabledrop}{\textminus{}4.3}} & \res{61.6}{\change{tabledrop}{\textminus{}8.5}} & \res{38.5}{\change{tabledrop}{\textminus{}5.8}} & \res{\textbf{77.1}}{\change{tablegain}{+15.5}} & \res{75.6}{\change{tabledrop}{\textminus{}4.8}} \\
+\generatorrow + Nano-Banana & \res{60.7}{\change{tabledrop}{\textminus{}0.5}} & \res{61.8}{\change{tabledrop}{\textminus{}8.3}} & \res{40.0}{\change{tabledrop}{\textminus{}4.3}} & \res{72.4}{\change{tablegain}{+10.8}} & \res{79.4}{\change{tabledrop}{\textminus{}1.0}} \\
+\modelrow{glmfade}\modelindent GLM-4.6V Flash & \res{\textbf{83.3}}{} & \res{65.8}{} & \res{\textbf{47.8}}{} & \res{66.7}{} & \res{\textbf{79.8}}{} \\
+\generatorrow + SD3.5 & \res{79.9}{\change{tabledrop}{\textminus{}3.4}} & \res{65.3}{\change{tabledrop}{\textminus{}0.5}} & \res{37.3}{\change{tabledrop}{\textminus{}10.5}} & \res{\textbf{79.1}}{\change{tablegain}{+12.4}} & \res{76.4}{\change{tabledrop}{\textminus{}3.4}} \\
+\generatorrow + FLUX.1 & \res{80.1}{\change{tabledrop}{\textminus{}3.2}} & \res{64.0}{\change{tabledrop}{\textminus{}1.8}} & \res{43.0}{\change{tabledrop}{\textminus{}4.8}} & \res{78.1}{\change{tablegain}{+11.4}} & \res{79.7}{\change{tabledrop}{\textminus{}0.1}} \\
+\generatorrow + Qwen-Image-Edit & \res{77.0}{\change{tabledrop}{\textminus{}6.3}} & \res{\textbf{68.0}}{\change{tablegain}{+2.2}} & \res{43.0}{\change{tabledrop}{\textminus{}4.8}} & \res{67.6}{\change{tablegain}{+0.9}} & \res{78.8}{\change{tabledrop}{\textminus{}1.0}} \\
+\generatorrow + Nano-Banana & \res{80.1}{\change{tabledrop}{\textminus{}3.2}} & \res{\textbf{68.0}}{\change{tablegain}{+2.2}} & \res{43.2}{\change{tabledrop}{\textminus{}4.6}} & \res{71.4}{\change{tablegain}{+4.7}} & \res{76.4}{\change{tabledrop}{\textminus{}3.4}} \\
+\midrule
+\multicolumn{6}{l}{\textbf{unified models}} \\
+\modelrow{bagelfade}\modelindent BAGEL & \res{41.8}{} & \res{\textbf{63.3}}{} & \res{\textbf{43.2}}{} & \res{46.7}{} & \res{\textbf{82.1}}{} \\
+\generatorrow + generation & \res{\textbf{49.9}}{\change{tablegain}{+8.1}} & \res{54.7}{\change{tabledrop}{\textminus{}8.6}} & \res{40.8}{\change{tabledrop}{\textminus{}2.4}} & \res{\textbf{72.4}}{\change{tablegain}{+25.7}} & \res{73.2}{\change{tabledrop}{\textminus{}8.9}} \\
+\modelrow{janusfade}\modelindent Janus-Pro-7B & \res{\textbf{37.4}}{} & \res{\textbf{46.7}}{} & \res{\textbf{34.5}}{} & \res{\textbf{34.3}}{} & \res{\textbf{71.5}}{} \\
+\generatorrow + generation & \res{28.0}{\change{tabledrop}{\textminus{}9.4}} & \res{44.7}{\change{tabledrop}{\textminus{}2.0}} & \res{20.3}{\change{tabledrop}{\textminus{}14.3}} & \res{24.8}{\change{tabledrop}{\textminus{}9.5}} & \res{60.2}{\change{tabledrop}{\textminus{}11.4}} \\
+\bottomrule
+\end{fittedtabular}%
+\endgroup
+\vspace{-.25cm}

@@ -1,0 +1,30 @@
+\centering
+\begingroup
+\tablebody
+\begin{fittedtabular}{\linewidth}{4}{lrrr}
+\toprule
+\textbf{Condition or comparison} & \textbf{VSTAR} & \textbf{RS-Compat.} & \textbf{ChartQAPro} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Same hint and answer turn}} \\
+Questions & 191 & 105 & 1,425 \\
+Hint only & 60.21 & 59.05 & 39.86 \\
+Repeated original & 58.64 & 52.38 & 39.79 \\
+Generated helper & 49.74 & 60.95 & 39.79 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Explicit crop or zoom requests}} \\
+Eligible questions & 43 & 21 & 2 \\
+Hint only & 69.77 & 66.67 & 50.00 \\
+Crop of original pixels & 72.09 & 47.62 & 50.00 \\
+Generated helper & 51.16 & 52.38 & 50.00 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Evidence-preserving hint, all questions}} \\
+Hint only & 62.83 & 53.33 & 37.33 \\
+Generated helper & 52.88 & 55.24 & 38.60 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Errors introduced / corrected by generation}} \\
+Compared with hint only & 28 / 8 & 6 / 8 & 28 / 27 \\
+Compared with repeated original & 26 / 9 & 3 / 12 & 22 / 22 \\
+Compared with crop (eligible only) & 12 / 3 & 1 / 2 & 0 / 0 \\
+\bottomrule
+\end{fittedtabular}
+\endgroup
